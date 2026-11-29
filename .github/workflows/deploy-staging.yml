@@ -19,7 +19,10 @@ name: Deploy staging (backend)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    # Branch principal (default) do repositorio: o fluxo e feature branch ->
+    # PR (CI roda) -> merge na master -> deploy. O frontend usa a "main",
+    # que e a branch principal dele.
+    branches: [master]
     paths:
       - "**/*.cs"
       - "**/*.csproj"

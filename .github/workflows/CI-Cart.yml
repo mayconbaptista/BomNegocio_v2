@@ -1,9 +1,29 @@
 name: CI para Cart.Api
 
+# Roda quando muda o Cart OU algo de que ele depende: os building blocks, o
+# contrato gRPC do Catalog (product.proto) e o proprio workflow. Sem o
+# workflow na lista, uma correcao do CI nunca reexecutava o CI (e o badge da
+# master ficava preso na ultima execucao).
 on:
   push:
     paths:
-      - 'Cart.WebApi/**' # Otimização para rodar apenas quando este serviço for alterado
+      - 'Cart.WebApi/**'
+      - 'BuildBlocks.Domain/**'
+      - 'BuildBlocks.WebApi/**'
+      - 'BuildInBlocks.Messaging/**'
+      - 'Catalog.Api/Protos/product.proto'
+      - 'Directory.Build.props'
+      - '.github/workflows/CI-Cart.yml'
+  pull_request:
+    paths:
+      - 'Cart.WebApi/**'
+      - 'BuildBlocks.Domain/**'
+      - 'BuildBlocks.WebApi/**'
+      - 'BuildInBlocks.Messaging/**'
+      - 'Catalog.Api/Protos/product.proto'
+      - 'Directory.Build.props'
+      - '.github/workflows/CI-Cart.yml'
+  workflow_dispatch: # rodar manualmente (Actions > CI para Cart.Api > Run workflow)
 
 jobs:
   build:
@@ -24,7 +44,7 @@ jobs:
       run: dotnet restore Cart.WebApi/Cart.WebApi.csproj
 
     - name: Build
-      run: dotnet build Cart.WebApi/
+      run: dotnet build Cart.WebApi/ --no-restore
 
   # Job "test_and_coverage" removido em 2026-11-23 (débito técnico registrado
   # nos ADRs): o Cart ainda não tem projeto de testes, e a action usada
