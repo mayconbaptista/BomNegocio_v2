@@ -1,32 +1,44 @@
 name: CI para Catalog.API
 
+# Roda quando muda o Catalog OU algo de que ele depende (building blocks) OU
+# o proprio workflow. Sem filtro de branch: o antigo branches: ["*"] nao
+# casava com nomes que tem "/" (ex.: feature/upload-imagens).
 on:
-  pull_request:
-    branches: [ "*" ]
+  push:
     paths:
       - 'Catalog.Api/**'
-  push:
-    branches: [ "*" ]
+      - 'BuildBlocks.Domain/**'
+      - 'BuildBlocks.WebApi/**'
+      - 'BuildInBlocks.Messaging/**'
+      - 'Directory.Build.props'
+      - '.github/workflows/CI-Catalog.yml'
+  pull_request:
     paths:
-      - 'Catalog.Api/**' # OtimizaÁ„o para rodar apenas quando este serviÁo for alterado
+      - 'Catalog.Api/**'
+      - 'BuildBlocks.Domain/**'
+      - 'BuildBlocks.WebApi/**'
+      - 'BuildInBlocks.Messaging/**'
+      - 'Directory.Build.props'
+      - '.github/workflows/CI-Catalog.yml'
+  workflow_dispatch: # rodar manualmente (Actions > CI para Catalog.API > Run workflow)
 
 jobs:
   build:
-    runs-on: ubuntu-latest # O pipeline vai rodar em uma m·quina virtual Linux
+    runs-on: ubuntu-latest # O pipeline vai rodar em uma m√°quina virtual Linux
 
     steps:
-    # 1. Baixar o cÛdigo do repositÛrio
+    # 1. Baixar o c√≥digo do reposit√≥rio
     - name: Checkout repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     # 2. Configurar o ambiente .NET
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 8.0.x # Use a vers„o do seu projeto
+        dotnet-version: 8.0.x # Use a vers√£o do seu projeto
 
     - name: Restore denpendencias
       run: dotnet restore Catalog.Api/
 
     - name: Build
-      run: dotnet build Catalog.Api/
+      run: dotnet build Catalog.Api/ --no-restore

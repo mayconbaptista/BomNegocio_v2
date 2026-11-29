@@ -38,7 +38,7 @@
         },
         {
             "UpstreamPathTemplate": "/api/catalog/{everything}",
-            "UpstreamHttpMethod": [ "Get", "Post", "Put", "Delete" ],
+            "UpstreamHttpMethod": [ "Get" ],
             "DownstreamPathTemplate": "/{everything}",
             "DownstreamScheme": "http",
             "DownstreamHostAndPorts": [

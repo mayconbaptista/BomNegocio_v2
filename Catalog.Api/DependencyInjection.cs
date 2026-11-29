@@ -34,7 +34,12 @@ namespace Catalog.Api
 
             services.AddHttpClient();
 
-            services.Configure<AwsServiceS3Config>(configuration.GetSection("ProductConfig:AwsServiceS3Config"));
+            // Fail fast: sem BucketName a aplicacao nem sobe (o health check do
+            // deploy pega na hora), em vez de um 500 confuso no primeiro upload.
+            services.AddOptions<AwsServiceS3Config>()
+                .Bind(configuration.GetSection(AwsServiceS3Config.SectionName))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IProductRepository, ProductRepository>();

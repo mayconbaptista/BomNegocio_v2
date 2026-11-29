@@ -47,7 +47,11 @@ namespace Catalog.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ParentCategoryId");
+                    b.HasIndex("ParentCategoryId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("IX_categoria_pai_nome");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("ParentCategoryId", "Name"), false);
 
                     b.ToTable("categoria", (string)null);
                 });
@@ -80,8 +84,7 @@ namespace Catalog.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ProductId")
-                        .IsUnique()
-                        .HasDatabaseName("IX_categoria_nome");
+                        .HasDatabaseName("IX_imagem_produto_Id");
 
                     b.ToTable("imagem", (string)null);
                 });

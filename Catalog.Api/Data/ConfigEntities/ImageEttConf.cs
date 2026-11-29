@@ -37,9 +37,11 @@ namespace Catalog.Api.Data.ConfigEntities
                 .IsRequired(true)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // NAO unico: um produto tem varias imagens (o InsertImageHandler
+            // aceita ate 6). O indice existe para "imagens do produto X" e
+            // para o JOIN com produto.
             builder.HasIndex(p => p.ProductId)
-                .IsUnique(true)
-                .HasDatabaseName("IX_categoria_nome");
+                .HasDatabaseName("IX_imagem_produto_Id");
         }
     }
 }

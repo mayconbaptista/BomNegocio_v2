@@ -363,9 +363,13 @@ MigrationBackup/
 FodyWeavers.xsd
 
 # minhas pastas
-volume/
-localstack/
-scripts/
+# Ancoradas na raiz ("/"): sem a barra, "scripts/" ignorava QUALQUER pasta
+# scripts, inclusive infra/scripts e os scripts de init do docker-compose.
+/volume/
+/localstack/
+/scripts/*
+!/scripts/postgres/
+!/scripts/localstack/
 *.md
 !README.md
 

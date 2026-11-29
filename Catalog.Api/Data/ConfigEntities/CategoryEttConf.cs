@@ -34,6 +34,20 @@ namespace Catalog.Api.Data.ConfigEntities
                 .HasConstraintName("FK_categoria_categoriaPai")
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Nome unico POR PAI: "Acessorios" pode existir em "Masculino" e em
+            // "Feminino", mas nao duas vezes no mesmo nivel.
+            // - AreNullsDistinct(false) => NULLS NOT DISTINCT (Postgres 15+):
+            //   sem isso, duas categorias RAIZ (pai NULL) com o mesmo nome
+            //   passariam, porque por padrao NULL <> NULL em indice unico.
+            // - categoria_pai na frente: o indice tambem serve "filhas de X" e a
+            //   FK, entao o EF dispensa o IX_categoria_categoria_pai.
+            // - Sensivel a maiusculas ("Roupas" <> "roupas"); para ignorar caixa
+            //   seria preciso um indice por lower(nome) via SQL na migration.
+            builder.HasIndex(p => new { p.ParentCategoryId, p.Name })
+                .IsUnique(true)
+                .AreNullsDistinct(false)
+                .HasDatabaseName("IX_categoria_pai_nome");
         }
     }
 }
