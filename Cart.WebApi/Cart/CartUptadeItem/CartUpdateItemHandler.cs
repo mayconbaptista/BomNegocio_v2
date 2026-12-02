@@ -1,31 +1,36 @@
 ﻿
 using BuildBlocks.Domain.Exceptions;
+using Cart.WebApi.Dtos;
 
 namespace Cart.WebApi.Cart.CartUptadeItem;
 
-public record CartUpdateItemCommand(Guid CartId, Guid ProductId, int Quantity) : ICommand<CartItemEntity>;
+/// <param name="Quantity">Delta a aplicar (+1 / -1), não a quantidade final.</param>
+public record CartUpdateItemCommand(Guid CartId, Guid ProductId, int Quantity) : ICommand<CartItemDto>;
 
-public class CartUpdateItemHandler(IUnitOfWork unitOfWork) : ICommandHandler<CartUpdateItemCommand, CartItemEntity>
+public class CartUpdateItemHandler(IUnitOfWork unitOfWork) : ICommandHandler<CartUpdateItemCommand, CartItemDto>
 {
-    public async Task<CartItemEntity> Handle(CartUpdateItemCommand request, CancellationToken cancellationToken)
+    public async Task<CartItemDto> Handle(CartUpdateItemCommand request, CancellationToken cancellationToken)
     {
-        var item = await unitOfWork.CartRepository.GetItemAsync(request.CartId, request.ProductId);
+        var item = await unitOfWork.CartRepository.GetItemAsync(request.CartId, request.ProductId)
+            ?? throw new BadRequestException("Produto não encontrado no carrinho");
 
-        if (item is null)
-        {
-            throw new BadRequestException("Produto não encontrato no carrinho");
-        }
+        // uint + int já vira long em C#; explícito para deixar claro que pode ficar negativo.
+        long newQuantity = item.Quantity + request.Quantity;
 
-        if((item.Quantity + request.Quantity) <= 0)
+        if (newQuantity <= 0)
         {
-            unitOfWork.CartRepository.RemoveItem(item!);
+            unitOfWork.CartRepository.RemoveItem(item);
+            newQuantity = 0;
         }
         else
         {
-            item.Quantity = ((uint)(item.Quantity + request.Quantity));
+            item.Quantity = (uint)newQuantity;
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return item;
+
+        // Devolve o estado RESULTANTE. Antes, ao remover, a resposta trazia a
+        // quantidade antiga e o front mantinha o item na tela.
+        return new CartItemDto { ProductId = item.ProductId, Quantity = (uint)newQuantity };
     }
 }

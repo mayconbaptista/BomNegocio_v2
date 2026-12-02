@@ -1,6 +1,5 @@
 ﻿
-using BuildInBlocks.Messaging.Dtos;
-using Cart.WebApi.Cart.CarAddItem;
+using Cart.WebApi.Dtos;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cart.WebApi.Cart.CartUptadeItem;
@@ -22,10 +21,10 @@ public record CartUpdateItemEndPoint : ICarterModule
 
             var result = await sender.Send(command);
 
-            return Results.Ok(result.Adapt<CartItemDto>());
+            return Results.Ok(result);
 
         }).WithName("CartUpdate")
-        .Produces<CartAddItemResponse>(StatusCodes.Status200OK)
+        .Produces<CartItemDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .RequireAuthorization()
         .AddEndpointFilter<ExtractIdentifierFromTokenEndPointFilter>()
