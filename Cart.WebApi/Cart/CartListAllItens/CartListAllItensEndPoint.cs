@@ -15,9 +15,8 @@ public class CartListAllItensEndPoint : ICarterModule
 
             var result = await sender.Send(query);
 
-            var response = result.Adapt<CartItemDto>();
-
-            return Results.Ok(result);
+            // Contrato público: só productId e quantity (sem Id/CartId internos).
+            return Results.Ok(result.Adapt<List<CartItemDto>>());
 
         }).WithName("ListAllItens")
         .Produces<List<CartItemDto>>(StatusCodes.Status200OK)
