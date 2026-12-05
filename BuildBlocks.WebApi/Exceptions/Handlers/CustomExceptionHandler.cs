@@ -30,6 +30,12 @@ namespace BuildBlocks.WebApi.Exceptions.Handlers
                         badHtpReqException.GetType().Name,
                         StatusCodes.Status400BadRequest
                     ),
+                BadRequestException badRequestException =>
+                    (
+                        badRequestException.Message,
+                        badRequestException.GetType().Name,
+                        StatusCodes.Status400BadRequest
+                    ),
                 NotFoundException notFoundException =>
                     (
                         notFoundException.Message,

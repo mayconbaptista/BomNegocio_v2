@@ -13,6 +13,13 @@ namespace Auth.WebApi.Context
         override protected void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<UserModel>(user =>
+            {
+                user.Property(u => u.FullName)
+                    .HasMaxLength(UserModel.FullNameMaxLength)
+                    .IsRequired();
+            });
         }
     }
 }
