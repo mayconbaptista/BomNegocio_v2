@@ -78,7 +78,11 @@ namespace Auth.WebApi.Services.Implements
 
             var user = new UserModel
             {
-                UserName = userDto.UserName,
+                // O UserName do Identity é o identificador único de login (só aceita a-z, 0-9 e "-._@+").
+                // Como o login já é por e-mail, ele recebe o próprio e-mail. O nome da pessoa,
+                // que pode ter espaço, acento e se repetir, fica em FullName.
+                UserName = userDto.Email,
+                FullName = userDto.FullName.Trim(),
                 Email = userDto.Email,
                 EmailConfirmed = false,
                 PhoneNumber = userDto.PhoneNumber,
@@ -91,8 +95,10 @@ namespace Auth.WebApi.Services.Implements
 
             var result = await _userManager.CreateAsync(user, userDto.Email + userDto.Password);
 
+            // Falha do Identity é erro de entrada do cliente (400), não do servidor (500).
             if (!result.Succeeded)
-                throw new Exception($"Erro ao criar usuário: {result.Errors.Select(x => x.Description).ToString()}");
+                throw new BadRequestException(
+                    $"Erro ao criar usuário: {string.Join(" ", result.Errors.Select(e => e.Description))}");
         }
     }
 }

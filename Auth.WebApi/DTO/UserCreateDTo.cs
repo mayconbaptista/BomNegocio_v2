@@ -1,12 +1,12 @@
-﻿using System.Text.Json.Serialization;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Auth.WebApi.DTO
 {
-    public class UserCreateDTo
+    public record UserCreateDTo
     {
         [Required(ErrorMessage = "É obrigatório.")]
-        public string UserName { get; set; } 
+        [StringLength(UserModel.FullNameMaxLength, MinimumLength = 3, ErrorMessage = "Deve ter entre {2} e {1} caracteres.")]
+        public string FullName { get; set; }
 
         [Required(ErrorMessage = "É obrigatório.")]
         [EmailAddress(ErrorMessage = "Email inválido.")]
@@ -23,8 +23,5 @@ namespace Auth.WebApi.DTO
         [Required(ErrorMessage = "É obrigatório.")]
         [Compare("Password", ErrorMessage = "As senhas não coincidem")]
         public string ConfirmPassword { get; set; }
-
-        //public bool ShopKeeper { get; set; }
-
     }
 }

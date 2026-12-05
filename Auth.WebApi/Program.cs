@@ -25,7 +25,12 @@ try
     builder.Services.AddAuthorization(builder.Configuration);
     builder.Services.AddAuthentication(builder.Configuration);
 
-    builder.Services.AddIdentity<UserModel, IdentityRole>()
+    builder.Services.AddIdentity<UserModel, IdentityRole>(options =>
+        {
+            // UserName = Email (ver AuthService.RegisterAsync): o índice único do UserName já
+            // garante a unicidade no banco; aqui o Identity valida antes, com mensagem clara.
+            options.User.RequireUniqueEmail = true;
+        })
         .AddEntityFrameworkStores<AuthDbContext>()
         .AddDefaultTokenProviders();
 
